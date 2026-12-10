@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The 60-Minute AI Co-Pilot Lab</title>
+<meta name="description" content="Interactive 60-minute workshop for project management and marketing students. Teams set a case, copy ready-made prompts into any free AI chat, tick off steps, run a countdown timer and track progress.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --bg: #f6f7f9;
+  --card: #fff;
+  --ink: #1a1f2b;
+  --mute: #566074;
+  --line: #d9dde5;
+  --acc: #0b6b8a;
+  --hi: #ffe27a;
+  --ok: #1f7a4d;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c;
+    --card: #1b2029;
+    --ink: #eceff5;
+    --mute: #a3acbd;
+    --line: #2d3544;
+    --acc: #5cc3e4;
+    --hi: #f0d878;
+    --ok: #6fd49c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c;
+  --card: #1b2029;
+  --ink: #eceff5;
+  --mute: #a3acbd;
+  --line: #2d3544;
+  --acc: #5cc3e4;
+  --hi: #f0d878;
+  --ok: #6fd49c;
+  color-scheme: dark;
+}
+html {
+  scroll-padding-top: calc(88px + env(safe-area-inset-top, 0px));
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+h1, h2, h3 {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  line-height: 1.15;
+  margin: 0;
+}
+a { color: var(--acc); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
+header.hero { padding: 28px 0 8px; }
+h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; }
+.lead { color: var(--mute); max-width: 60ch; margin: 10px 0 0; }
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px;
+}
+.bar .in {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#clock {
+  font: 800 2rem "Bricolage Grotesque", system-ui;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.6ch;
+}
+.prog {
+  flex: 1;
+  min-width: 140px;
+  height: 10px;
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ok);
+  transition: width 0.3s;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+button:hover { border-color: var(--acc); }
+button.p {
+  background: var(--acc);
+  color: var(--bg);
+  border-color: var(--acc);
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--mute);
+}
+input, textarea {
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.act h2 { font-size: 1.5rem; }
+.act .t { color: var(--acc); font-weight: 700; }
+.act.done { border-color: var(--ok); }
+.steps { list-style: none; padding: 0; margin: 12px 0; }
+.steps li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  align-items: flex-start;
+}
+.steps input { width: auto; margin-top: 5px; flex: none; }
+.pr {
+  border-left: 5px solid var(--hi);
+  background: var(--bg);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.pr b { display: block; font-size: 0.9rem; margin-bottom: 4px; }
+.pr pre {
+  white-space: pre-wrap;
+  margin: 0 0 8px;
+  font: 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+.out { font-weight: 600; color: var(--ok); }
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.tools div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--card);
+}
+.note {
+  border: 1px dashed var(--acc);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+}
+footer {
+  color: var(--mute);
+  font-size: 0.85rem;
+  padding: 20px 0 40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="in">
+    <div id="clock" aria-live="off">60:00</div>
+    <button class="p" id="go">Start workshop</button>
+    <button id="rs">Reset</button>
+    <button id="theme" type="button" aria-label="Toggle dark mode">Theme</button>
+    <div class="prog" aria-hidden="true"><i id="pb"></i></div>
+    <span id="pt" aria-live="polite">0%</span>
+  </div>
+</div>
+<main class="wrap">
+<header class="hero">
+  <h1>The 60-Minute AI Co-Pilot Lab</h1>
+  <p class="lead">Work in teams of 3 or 4. Plan a real launch, build the marketing, defend it against a tough boss, and check the AI’s facts. Everything here runs on free tools. You need a browser and one free AI chat.</p>
+</header>
+
+<section class="card" aria-labelledby="free">
+  <h2 id="free">Free toolkit (no payment, no card)</h2>
+  <div class="tools">
+    <div><b>AI chat (pick one)</b><br>
+      <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>,
+      <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>,
+      <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a> or
+      <a href="https://copilot.microsoft.com" target="_blank" rel="noopener">Copilot</a>.
+      Free plans have usage limits. If one runs out, a teammate switches to another tool and pastes in the same prompts.
+    </div>
+    <div><b>Tables and plans</b><br>
+      <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener">Google Sheets</a> for the timeline and budget.
+      <a href="https://trello.com" target="_blank" rel="noopener">Trello</a> free boards for tasks.
+    </div>
+    <div><b>Timeline chart</b><br>
+      <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener">Google Sheets</a> (free with any Google account): ask the AI for a table, paste it, then colour the cells to make a Gantt chart.
+    </div>
+    <div><b>Design</b><br>
+      <a href="https://www.canva.com" target="_blank" rel="noopener">Canva</a> free plan for a poster or social post mock-up.
+    </div>
+  </div>
+  <div class="note"><b>Three safety rules.</b> 1. Never paste personal data, passwords or real client secrets. 2. Check every number, date and claim before you trust it. 3. You are responsible for what you submit, not the AI.</div>
+</section>
+
+<section class="card" aria-labelledby="case">
+  <h2 id="case">Step 0: Set your case</h2>
+  <p class="lead">Change these to your own idea or keep the example. Every prompt below fills itself in.</p>
+  <div class="grid">
+    <label>Product or event<input id="product" value="PulseBrew, a zero-sugar energy drink"></label>
+    <label>Audience<input id="audience" value="university students"></label>
+    <label>Budget<input id="budget" value="$2,000"></label>
+    <label>Weeks to launch<input id="weeks" value="6"></label>
+    <label>Goal<input id="goal" value="500 units sold in the first 30 days"></label>
+  </div>
+  <p><label>Team name<input id="team" placeholder="Your team name"></label></p>
+</section>
+
+<div id="acts"></div>
+
+<footer>Progress and answers stay in your own browser only. Nothing is sent anywhere. Pick a different AI tool any time; the prompts work in all of them.</footer>
+</main>
+<script>
+var ACTS = [
+{t:"0:00 to 0:05",m:5,h:"Prompt duel",g:"See why a clear prompt beats a lazy one.",
+s:["Open your free AI chat in a new tab.","Paste the lazy prompt below and read the answer. Rate it from 1 to 5.","Paste the CRAFT prompt (Context, Role, Action, Format, Tone and tests) in a fresh chat.","Rate it again. What changed? Write one sentence in your notes."],
+p:[["Lazy prompt","Make a project plan for {product}."],["CRAFT prompt","Context: I lead the launch of {product} for {audience}. Budget {budget}, {weeks} weeks, team of 4.\nRole: act as a senior project manager.\nAction: build a one-page launch plan.\nFormat: a table with task, owner and week.\nTone and tests: be concise, flag every assumption and tell me what you are least sure about."]],
+o:"Your two ratings and one sentence on the difference."},
+{t:"0:05 to 0:20",m:15,h:"Mission Control: plan the project",g:"Charter, timeline, a surprise budget cut, risks and a sponsor update.",
+s:["Run the charter prompt. Circle one vague phrase and one number the AI invented. Ask it to fix both.","Run the timeline prompt. Check that every task has an owner and the plan fits {weeks} weeks.","Facilitator calls: the budget has been cut by 15 percent! Run the re-plan prompt and agree on one trade-off.","Run the risk prompt. Pick the top two risks and name an owner for each.","Run the sponsor update prompt. Count the words (limit 100).","Optional: run the Gantt prompt, paste the table into Google Sheets, colour the cells for each task’s weeks and screenshot the chart."],
+p:[["Charter","Act as a senior project manager. Write a project charter for {product}. Audience: {audience}. Budget {budget}, {weeks} weeks, goal: {goal}. Include objective, scope (in and out), three measurable success metrics, constraints and stakeholders. Mark every assumption."],["Fix vague parts","You wrote [vague phrase]. Replace it with a measurable target. You wrote [number]. Tell me what it is based on and give a range."],["Timeline","Build a work breakdown with task, owner (project lead, designer, social media person, analyst), duration and dependency. Show the critical path and a week-by-week table."],["Surprise re-plan","The budget has been cut by 15 percent. Re-plan. Tell me what to cut, delay or keep, and show the before and after budget in a table."],["Risks","List the 10 biggest risks for this launch with probability, impact, early-warning sign, mitigation and owner. Rank them."],["Sponsor update","Write a 100-word update for the sponsor in plain language: progress, the budget change, top two risks, and one decision I need from them."],["Gantt chart (optional)","Turn the timeline into a table with one row per task and one column per week, with an X in each week the task is active. Output only the table, tab-separated, so I can paste it into Google Sheets."]],
+o:"Deliverable: charter metrics, timeline table, new budget, top two risks, sponsor update."},
+{t:"0:20 to 0:35",m:15,h:"Campaign Lab: market the product",g:"Personas, a pretend focus group, hooks, a content calendar and a test.",
+s:["Run the persona prompt. Pick one primary persona and say why in one sentence.","Run the focus-group prompt. Each teammate asks one live question to a persona. Note the most surprising objection.","Run the hooks prompt. Everyone votes with 1 to 5 fingers. The top headline wins.","Highlight any claim that sounds like a health promise. Ask the AI to rewrite it so it is defensible.","Run the calendar check against your timeline and budget. Fix every conflict.","Run the A/B test prompt and write your hypothesis in the format shown."],
+p:[["Personas","Act as a consumer insights lead. Create 3 distinct personas for {product} aimed at {audience}: goals, daily routine, objections, where they spend time online, and what would make them try a new brand. Add a positioning statement."],["Focus group","Role-play each persona reacting to the positioning, in character and brutally honest. Then wait for my questions."],["Hooks","Write 5 ad headlines, 3 short-video hooks (first 3 seconds only) and a 4-week content calendar for two channels. Avoid claims we cannot prove."],["Voices","Rewrite the winning headline in 5 voices (playful, premium, rebellious, scientific, warm), each under 12 words."],["Calendar check","Check this calendar against my {weeks}-week timeline and my budget of {budget}. List every conflict, then give a corrected calendar."],["A/B test","Design an A/B test for my two best headlines: hypothesis, the one metric that matters, how long to run it, and what result would change our decision. Format: If we change ___ to ___, then ___ will increase, measured by ___, over ___ days."]],
+o:"Deliverable: primary persona, winning headline, corrected calendar, test hypothesis."},
+{t:"0:35 to 0:45",m:10,h:"Boardroom Showdown",g:"Defend your plan against a hostile executive.",
+s:["Paste a one-page summary of your plan and campaign into the chat.","Run the CFO prompt. Presenter answers each question in 30 seconds, a teammate adds one sentence.","Write down the AI’s three scores and the biggest weakness (your before score).","Run the fix prompt, apply one change, then ask for a re-score (your after score)."],
+p:[["CFO","Act as a skeptical CFO who thinks this launch is overbudget and wants to cut another 30 percent. Ask me five tough questions, one at a time, and wait for my answer each time. After the fifth, score the plan out of 10 for realism, risk awareness and ROI logic, and name the single biggest weakness. Do not be nice."],["Fix","My biggest weakness is [weakness]. Propose three specific changes ranked by impact and effort, rewrite the affected section, then re-score on the same criteria."]],
+o:"Deliverable: before score, after score and the change that moved it."},
+{t:"0:45 to 0:52",m:7,h:"Verification sprint",g:"Catch the AI’s mistakes before an audience does.",
+s:["Highlight five claims with a number, date, rule or health promise.","Check three of them with a normal web search or an official site. Mark each Confirmed, Wrong or Cannot verify.","Run the doubt prompt and compare the AI’s list with yours."],
+p:[["Doubt prompt","List every statement in your last answers that you are not certain is true, and every place where a human must make the final decision."]],
+o:"Deliverable: three claims, their sources and verdicts."},
+{t:"0:52 to 1:00",m:8,h:"Build and commit",g:"Turn one output into something you can actually use.",
+s:["Pick one: paste the timeline into Google Sheets, build a Trello board, or mock up a social post in Canva.","Run the summary prompt and share your one-slide summary with the room (20 seconds per team).","Write your commitment below. It saves in your browser."],
+p:[["One-slide summary","Turn my best outputs into a one-slide summary for a sponsor: objective, timeline in 5 bullets, budget split, top two risks and the campaign hook."]],
+o:"Deliverable: one finished artifact and a personal commitment.",c:1}
+];
+
+var $ = function(i){ return document.getElementById(i); };
+var ST = {}, KEY = "aiLab1";
+try { ST = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e) {} }
+function fill(s){
+  return s.replace(/\{(\w+)\}/g, function(_, k){
+    var e = $(k);
+    return e && e.value.trim() ? e.value.trim() : k;
+  });
+}
+function el(t, c, x){
+  var e = document.createElement(t);
+  if (c) e.className = c;
+  if (x !== undefined) e.textContent = x;
+  return e;
+}
+var total = 0;
+ACTS.forEach(function(a){ total += a.s.length; });
+
+function build(){
+  var root = $("acts");
+  root.textContent = "";
+  ACTS.forEach(function(a, i){
+    var c = el("section", "card act");
+    c.id = "a" + i;
+    var t = el("p", "t", a.t + " (" + a.m + " min)");
+    var h = el("h2", "", a.h);
+    c.append(t, h, el("p", "lead", a.g));
+    var ul = el("ul", "steps");
+    a.s.forEach(function(s, j){
+      var k = i + "-" + j;
+      var li = el("li");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = "c" + k;
+      cb.checked = !!ST[k];
+      cb.onchange = function(){ ST[k] = cb.checked; save(); upd(); };
+      var lb = el("label", "", fill(s));
+      lb.htmlFor = cb.id;
+      lb.style.color = "var(--ink)";
+      lb.style.fontSize = "1rem";
+      li.append(cb, lb);
+      ul.append(li);
+    });
+    c.append(ul);
+    a.p.forEach(function(p){
+      var d = el("div", "pr");
+      var b = el("b", "", p[0]);
+      var pre = el("pre", "", fill(p[1]));
+      var btn = el("button", "", "Copy prompt");
+      btn.type = "button";
+      btn.onclick = function(){
+        var tx = pre.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tx).then(function(){
+            btn.textContent = "Copied";
+          }).catch(function(){
+            selectText(pre, btn);
+          });
+        } else {
+          selectText(pre, btn);
+        }
+        setTimeout(function(){ btn.textContent = "Copy prompt"; }, 2000);
+      };
+      d.append(b, pre, btn);
+      c.append(d);
+    });
+    c.append(el("p", "out", a.o));
+    if (a.c) {
+      var l = el("label", "", "My commitment: This week I will use AI to ______, and I will check ______ before I trust it.");
+      var ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.value = ST.commit || "";
+      ta.oninput = function(){ ST.commit = ta.value; save(); };
+      l.append(ta);
+      c.append(l);
+    }
+    root.append(c);
+  });
+  upd();
+}
+function selectText(pre, btn){
+  var r = document.createRange();
+  r.selectNodeContents(pre);
+  var s = getSelection();
+  s.removeAllRanges();
+  s.addRange(r);
+  btn.textContent = "Selected: press Ctrl+C";
+}
+function upd(){
+  var n = 0;
+  ACTS.forEach(function(a, i){
+    var all = true;
+    a.s.forEach(function(s, j){
+      if (ST[i + "-" + j]) n++;
+      else all = false;
+    });
+    var elAct = $("a" + i);
+    if (elAct) elAct.classList.toggle("done", all);
+  });
+  var p = Math.round(n / total * 100);
+  $("pb").style.width = p + "%";
+  $("pt").textContent = p + "%";
+}
+
+["product","audience","budget","weeks","goal","team"].forEach(function(id){
+  var e = $(id);
+  if (ST["f_" + id] !== undefined) e.value = ST["f_" + id];
+  e.oninput = function(){
+    ST["f_" + id] = e.value;
+    save();
+    build();
+  };
+});
+
+var left = 3600, tm = null;
+function show(){
+  if (left <= 0) {
+    $("clock").textContent = "00:00";
+    return;
+  }
+  var m = Math.floor(left / 60), s = left % 60;
+  $("clock").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+$("go").onclick = function(){
+  if (left <= 0) return;
+  if (tm) {
+    clearInterval(tm);
+    tm = null;
+    this.textContent = "Resume";
+  } else {
+    this.textContent = "Pause";
+    tm = setInterval(function(){
+      if (left > 0) {
+        left--;
+        show();
+      } else {
+        clearInterval(tm);
+        tm = null;
+        $("go").textContent = "Time's up";
+        $("go").disabled = true;
+      }
+    }, 1000);
+  }
+};
+$("rs").onclick = function(){
+  clearInterval(tm);
+  tm = null;
+  left = 3600;
+  show();
+  $("go").textContent = "Start workshop";
+  $("go").disabled = false;
+};
+
+// Theme toggle
+function applyTheme(theme){
+  if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  $("theme").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+}
+var savedTheme = ST.theme;
+if (savedTheme) applyTheme(savedTheme);
+$("theme").onclick = function(){
+  var current = document.documentElement.getAttribute("data-theme");
+  var next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  ST.theme = next;
+  save();
+};
+
+build();
+show();
+</script>
+</body>
+</html>
